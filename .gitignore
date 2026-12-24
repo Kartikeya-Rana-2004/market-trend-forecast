@@ -10,3 +10,6 @@ env/
 venv/
 .DS_Store
 Thumbs.db
+
+# The web page needs its own JSON files
+!web/**/*.json
