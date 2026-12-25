@@ -1,8 +1,8 @@
 @font-face { font-family: "Instrument Sans"; src: url("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2") format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
-/* A plotted sheet: black ink, one blue for the forecast. */
+/* Curtain colours: peach, orange, navy and blue, with a cream bar. */
 :root {
   --face: "Instrument Sans", system-ui, sans-serif;
-  --bg: #fbfbfc; --panel: #ffffff; --wash: #ecedf2; --ink: #101116; --soft: #585b68; --line: #dcdee6; --line-strong: #b0b3c0;
-  --accent: #1d3fd1; --on-accent: #ffffff;
+  --bg: #ffffff; --panel: #ffffff; --wash: #eceef5; --ink: #141b36; --soft: #555c74; --line: #dcdfe9; --line-strong: #a9afbf;
+  --accent: #0b63dc; --on-accent: #ffffff; --over: #e2500f;
+  --surface-raised: #ffffff; --shadow-floating: 0 12px 32px rgb(20 27 54 / .16);
 }
-h1, h2 { font-stretch: 85%; }

@@ -16,6 +16,11 @@ That makes it a useful test. Past changes in a random walk say nothing about the
 - By AIC, ARIMA(1,1,2) ties with the plain random walk to within 0.1.
 - "Tomorrow equals today" misses by more the further ahead it looks. Its RMSE is 45.0 at 5 days, 80.5 at 21 days and 153.4 at 63 days.
 
+- The best result from any model is 2.4% better than guessing no change. The worst is 16.6% worse, over three months.
+- The price rose on 52.2% of days that followed a rise and on 53.4% of days that followed a fall.
+
+The page also lets you play ten rounds against the price and run the lucky-rule test on new random markets.
+
 ### Testing the test
 
 `lab.py` makes thousands of markets whose real predictability is known, then checks whether a forecast test gets the answer right. The numbers are in `evidence/lab.json`.
@@ -62,4 +67,4 @@ Third-party components and fonts are listed in [web/THIRD_PARTY.md](web/THIRD_PA
 
 Kartikeya Rana, Applied Data Science, Penn State (graduated December 2026)
 
-[Portfolio](https://kartikeya-rana-2004.github.io/engineering-portfolio/) · [LinkedIn](https://linkedin.com/in/kartikeyarana2004) · [GitHub](https://github.com/Kartikeya-Rana-2004) · [kartikeyarana2004@gmail.com](mailto:kartikeyarana2004@gmail.com)
+[Portfolio](https://kartikeya-rana.kartikeya-rana-portfolio.workers.dev/) · [LinkedIn](https://linkedin.com/in/kartikeyarana2004) · [GitHub](https://github.com/Kartikeya-Rana-2004) · [kartikeyarana2004@gmail.com](mailto:kartikeyarana2004@gmail.com)
