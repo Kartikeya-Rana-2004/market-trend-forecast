@@ -1,3 +1,4 @@
+import { usePhone } from "./ui/phone";
 import { useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/affectui/segmented-control";
 import { type DataColumn, SortableDataTable } from "@/components/arc/sortable-data-table/sortable-data-table";
@@ -30,7 +31,7 @@ export function Models() {
       </div>
       <div className="mt-10"><FanChart history={history} fan={model} horizon={days} /></div>
       <ul className="m-0 mt-4 flex list-none flex-wrap gap-x-6 gap-y-1 p-0"><li className="flex items-center gap-2"><i className="h-[3px] w-6 bg-(--ink)" />Price so far</li><li className="flex items-center gap-2"><i className="h-[3px] w-6 bg-(--accent)" />Forecast</li><li className="flex items-center gap-2"><i className="h-4 w-6 bg-(--accent) opacity-20" />Likely range</li></ul>
-      <dl className="num mt-12 mb-0 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]" aria-live="polite">
+      <dl className="num mt-12 mb-0 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">
         <div><dt className="text-(--soft)">Over {words}, this model was</dt><dd className="m-0 mt-1 text-[1.6rem] leading-[1.15] font-semibold tracking-[-0.02em]">{verdict}</dd></div>
         <div><dt className="text-(--soft)">Its typical miss</dt><dd className="stat">{usd(at(model.rmse, ahead))}</dd></div>
         <div><dt className="text-(--soft)">Guessing no change</dt><dd className="stat">{usd(at(data.naive.last, ahead))}</dd></div>
@@ -42,27 +43,29 @@ export function Models() {
   );
 }
 
-const W = 760, ROW = 122, L = -0.05, R = 0.2, x = (v: number) => 20 + ((v - L) / (R - L)) * (W - 40);
+const L = -0.05, R = 0.2;
 function Compare({ ahead, model, pick }: { ahead: string; model: Model; pick: (o: number[]) => void }) {
   const [over, setOver] = useState<Model | null>(null), show = over ?? model;
+  // A phone gets a narrower, taller drawing, so the words stay readable.
+  const narrow = usePhone(700), W = narrow ? 390 : 760, ROW = narrow ? 170 : 122, x = (v: number) => 20 + ((v - L) / (R - L)) * (W - 40);
   const rows = useMemo(() => HORIZONS.map((h) => {
     // Models with almost the same error stack upwards so each one can be seen.
     const placed: number[] = [];
     return { ...h, dots: [...others].sort((a, b) => gap(a, h.value) - gap(b, h.value)).map((m) => { const p = x(gap(m, h.value)); let level = 0; while (placed.some((q, i) => q === level && i % 2 === 0 && Math.abs(placed[i + 1] - p) < 9)) level++; placed.push(level, p); return { m, p, level }; }) };
-  }), []);
+  }), [narrow]);
   const all = HORIZONS.flatMap((h) => others.map((m) => gap(m, h.value))), best = Math.min(...all), worst = Math.max(...all);
   return (
-    <div className="mt-24 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+    <div className="mt-24 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <div><Head title={`All ${others.length} models against guessing no change`} note="Each dot is a model. Dots left of the line did better than guessing no change, and dots to the right did worse." />
         <Read>The best result anywhere is {pct(-best, 1)} better. The worst is {pct(worst, 1)} worse, over three months. The bunch on the right all assume the past upward drift carries on, and it didn&rsquo;t.</Read>
         <p className="num mt-5 mb-0 min-h-[3.2em]" aria-live="polite"><b>{label(show)}</b><br /><span className="text-(--soft)">{HORIZONS.map((h) => `${gap(show, h.value) > 0 ? "+" : ""}${pct(gap(show, h.value), 1)} at ${h.label}`).join(", ")}</span></p></div>
-      <div className="overflow-x-auto"><svg viewBox={`0 0 ${W} ${ROW * 3 + 40}`} className="block w-full min-w-[34rem]" role="group" aria-label="Error of each model compared with guessing no change">
-        {[-0.05, 0, 0.05, 0.1, 0.15, 0.2].map((v) => <g key={v}><line x1={x(v)} x2={x(v)} y1="4" y2={ROW * 3} stroke={v ? "var(--line)" : "var(--ink)"} strokeWidth={v ? 1 : 1.5} /><text x={x(v)} y={ROW * 3 + 26} textAnchor="middle" fontSize="15" fill="var(--soft)">{v ? `${v > 0 ? "+" : ""}${Math.round(v * 100)}%` : "Same"}</text></g>)}
+      <div><svg viewBox={`0 0 ${W} ${ROW * 3 + 40}`} className="block w-full" role="group" aria-label="Error of each model compared with guessing no change">
+        {[-0.05, 0, 0.05, 0.1, 0.15, 0.2].map((v) => <g key={v}><line x1={x(v)} x2={x(v)} y1="4" y2={ROW * 3} stroke={v ? "var(--line)" : "var(--ink)"} strokeWidth={v ? 1 : 1.5} /><text x={x(v)} y={ROW * 3 + 26} textAnchor="middle" fontSize="15" fontWeight="500" fill="var(--soft)">{v ? `${v > 0 ? "+" : ""}${Math.round(v * 100)}%` : "Same"}</text></g>)}
         {rows.map((r, i) => (
           <g key={r.value}>
             <text x="20" y={ROW * i + 24} fontSize="16" fontWeight="600" fill="var(--ink)">{r.label}</text>
             <line x1="20" x2={W - 20} y1={ROW * (i + 1) - 9} y2={ROW * (i + 1) - 9} stroke="var(--line)" />
-            {r.dots.map(({ m, p, level }) => <circle key={key(m.order)} cx={p} cy={ROW * (i + 1) - 16 - level * 8.6} r={m === show ? 6.5 : 4.2} fill={m === show ? "var(--over)" : "var(--accent)"} stroke="#fff" strokeWidth="1" className="cursor-pointer" onPointerEnter={() => setOver(m)} onPointerLeave={() => setOver(null)} onClick={() => pick(m.order)}><title>{`${label(m)}: ${pct(gap(m, r.value), 1)} at ${r.label}`}</title></circle>)}
+            {r.dots.map(({ m, p, level }) => <circle key={key(m.order)} cx={p} cy={ROW * (i + 1) - 16 - level * 8.6} r={m === show ? 6.5 : 4.2} fill={m === show ? "var(--over)" : "var(--accent)"} stroke="var(--white)" strokeWidth="1" className="cursor-pointer" onPointerEnter={() => setOver(m)} onPointerLeave={() => setOver(null)} onClick={() => pick(m.order)}><title>{`${label(m)}: ${pct(gap(m, r.value), 1)} at ${r.label}`}</title></circle>)}
           </g>
         ))}
       </svg></div>

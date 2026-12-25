@@ -19,7 +19,7 @@ export function Play() {
 
   return (
     <section id="play" className="play">
-      <div className="wrap grid items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+      <div className="wrap grid items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <div>
           <h2 tabIndex={-1} className="m-0 outline-none">Can you beat it?</h2>
           <p className="mt-4 mb-0 max-w-[44ch] text-[1.125rem]">Here are {SEEN} days of the price. Will it be higher or lower a week from the last one? You get {ROUNDS} rounds.</p>
@@ -35,11 +35,11 @@ export function Play() {
         </div>
         <div>
           <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label={guess ? `The price ended the week ${up ? "higher" : "lower"}` : `${SEEN} days of the price, with the next week hidden`}>
-            <rect x={x(SEEN - 1)} y="0" width={W - x(SEEN - 1)} height={H} fill="#fff" opacity="0.5" />
-            <line x1={x(SEEN - 1)} x2={W} y1={y(now)} y2={y(now)} stroke="#14235f" strokeWidth="1.5" strokeDasharray="4 5" />
-            <path d={path(0, SEEN)} fill="none" stroke="#14235f" strokeWidth="3" strokeLinejoin="round" />
-            {guess && <path d={path(SEEN - 1, SEEN + WEEK)} pathLength={1} className="reveal" fill="none" stroke={up ? "#0b63dc" : "#d9480c"} strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />}
-            <circle cx={x(SEEN - 1)} cy={y(now)} r="6" fill="#14235f" />
+            <rect x={x(SEEN - 1)} y="0" width={W - x(SEEN - 1)} height={H} fill="var(--white)" opacity="0.5" />
+            <line x1={x(SEEN - 1)} x2={W} y1={y(now)} y2={y(now)} stroke="var(--navy)" strokeWidth="1.5" strokeDasharray="4 5" />
+            <path d={path(0, SEEN)} fill="none" stroke="var(--navy)" strokeWidth="3" strokeLinejoin="round" />
+            {guess && <path d={path(SEEN - 1, SEEN + WEEK)} pathLength={1} className="reveal" fill="none" stroke={up ? "var(--blue)" : "var(--orange)"} strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />}
+            <circle cx={x(SEEN - 1)} cy={y(now)} r="6" fill="var(--navy)" />
           </svg>
           <ol className="rounds" aria-label={`Round ${round + 1} of ${ROUNDS}`}>{Array.from({ length: ROUNDS }, (_, i) => <li key={i} data-now={i === round || undefined} data-done={i < score.length ? (score[i] ? "yes" : "no") : undefined}>{i < score.length ? (score[i] ? "✓" : "✕") : i + 1}</li>)}</ol>
         </div>

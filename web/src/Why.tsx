@@ -1,3 +1,4 @@
+import { usePhone } from "./ui/phone";
 import { useRef, useState } from "react";
 import { ReferenceLine } from "recharts";
 import { EvilAreaChart } from "@/components/evilcharts/charts/recharts-area-chart";
@@ -7,17 +8,18 @@ import { RangeSlider } from "@/components/motion/range-slider";
 import { afterDown, afterUp, chanceBand, data, echoes, lab, luck, moves, N, random } from "./data";
 import { Bars, file, flat, Head, int, pct, Read, Section, tip } from "./ui/kit";
 
-const BLUE = "#0b63dc", ORANGE = "#e2500f";
-const EW = 560, EH = 250, ey = (v: number) => 12 + ((0.1 - v) / 0.2) * (EH - 48), ex = (i: number) => 56 + ((i + 0.5) / 20) * (EW - 64);
+const BLUE = "var(--blue)", ORANGE = "var(--orange)";
+const EH = 250, ey = (v: number) => 12 + ((0.1 - v) / 0.2) * (EH - 48);
 /** Bars can point up or down, so they are drawn directly. */
 function Echo() {
   const [on, setOn] = useState<number | null>(null), e = on === null ? null : echoes[on];
+  const narrow = usePhone(), EW = narrow ? 350 : 560, bar = narrow ? 9 : 14, ex = (i: number) => 56 + ((i + 0.5) / 20) * (EW - 64);
   return (
     <div>
       <svg viewBox={`0 0 ${EW} ${EH}`} className="block w-full" role="img" aria-label="Match between each day's change and the change one to twenty days before. All are within a few percent of zero." onPointerLeave={() => setOn(null)}>
-        <rect x="56" width={EW - 64} y={ey(chanceBand)} height={ey(-chanceBand) - ey(chanceBand)} fill="#141b36" opacity="0.1" />
+        <rect x="56" width={EW - 64} y={ey(chanceBand)} height={ey(-chanceBand) - ey(chanceBand)} fill="var(--dark)" opacity="0.1" />
         {[-0.1, -0.05, 0, 0.05, 0.1].map((v) => <g key={v}><line x1="56" x2={EW - 8} y1={ey(v)} y2={ey(v)} stroke={v ? "var(--line)" : "var(--line-strong)"} /><text x="46" y={ey(v) + 5} textAnchor="end" fontSize="15" fill="var(--soft)">{pct(v)}</text></g>)}
-        {echoes.map((r, i) => <g key={r.lag} onPointerEnter={() => setOn(i)}><rect x={ex(i) - 12} width="24" y="0" height={EH - 36} fill="transparent" /><rect x={ex(i) - 7} width="14" y={Math.min(ey(0), ey(r.echo))} height={Math.max(1.5, Math.abs(ey(r.echo) - ey(0)))} rx="2" fill={Math.abs(r.echo) > chanceBand ? ORANGE : BLUE} />{(r.lag === 1 || r.lag % 5 === 0) && <text x={ex(i)} y={EH - 10} textAnchor="middle" fontSize="15" fill="var(--soft)">{r.lag === 1 ? "1 day" : `${r.lag} days`}</text>}</g>)}
+        {echoes.map((r, i) => <g key={r.lag} onPointerEnter={() => setOn(i)}><rect x={ex(i) - (EW - 64) / 40} width={(EW - 64) / 20} y="0" height={EH - 36} fill="transparent" /><rect x={ex(i) - bar / 2} width={bar} y={Math.min(ey(0), ey(r.echo))} height={Math.max(1.5, Math.abs(ey(r.echo) - ey(0)))} rx="2" fill={Math.abs(r.echo) > chanceBand ? ORANGE : BLUE} />{(r.lag === 1 || r.lag % (narrow ? 10 : 5) === 0) && <text x={r.lag === 20 ? EW - 2 : ex(i)} y={EH - 10} textAnchor={r.lag === 20 ? "end" : "middle"} fontSize="15" fill="var(--soft)">{r.lag === 1 ? "1 day" : `${r.lag} days`}</text>}</g>)}
       </svg>
       <p className="num m-0 text-(--soft)">{e ? `${e.lag} day${e.lag === 1 ? "" : "s"} before: ${pct(e.echo, 1)}` : "Point at a bar for its figure."}</p>
     </div>
@@ -86,13 +88,13 @@ export function Luck() {
         </div>
         <div className="mt-24 grid gap-x-16 gap-y-14 lg:grid-cols-2">
           <div><Head title="The more you try, the more you find" note={`Chance that at least one useless rule passes, over ${int(lab.markets)} random markets.`} />
-            <EvilLineChart data={tried} config={{ share: { label: "Fooled", colors: flat("#ee6a2c") } }} className="h-64 w-full" animationType="none" chartProps={{ margin: { left: 0, right: 32, top: 8 } }}>
+            <EvilLineChart data={tried} config={{ share: { label: "Fooled", colors: flat("var(--orange-light)") } }} className="h-64 w-full" animationType="none" chartProps={{ margin: { left: 0, right: 32, top: 8 } }}>
               <EvilLineChart.Grid strokeDasharray="0" /><EvilLineChart.XAxis dataKey="rules" type="number" domain={[0, 20]} ticks={[1, 5, 10, 20]} tickFormatter={(v) => `${v} rule${v === 1 ? "" : "s"}`} fontSize={15} /><EvilLineChart.YAxis width={48} domain={[0, 0.25]} ticks={[0, 0.05, 0.1, 0.15, 0.2, 0.25]} tickFormatter={(v) => pct(v)} fontSize={15} />
               {tip((r) => `${r.rules} rule${r.rules === 1 ? "" : "s"} tried`, (v) => pct(v, 1), { share: "Fooled" })}<EvilLineChart.Line dataKey="share" strokeWidth={2.5}><EvilLineChart.Dot /></EvilLineChart.Line><ReferenceLine y={0.05} stroke="var(--ink)" strokeDasharray="4 4" />
             </EvilLineChart>
             <Read>One rule chosen in advance fools you {pct(lab.noise.one_planned_rule_looks_good)} of the time. The best of 20 does it {pct(lab.noise.best_of_20_looks_good)} of the time. Raising the bar from {BAR.toFixed(2)} to {FAIR.toFixed(2)} brings that back to {pct(lab.noise.best_of_20_passes_fair_bar)}, the dashed line.</Read></div>
           <div><Head title="What the fair test can still find" note="I hid a real pattern in other made-up markets and counted how often the stricter test found it." />
-            <EvilBarChart data={lab.found.map(([p, f]) => ({ p: `${Math.round(p * 100)}%`, f }))} config={{ f: { label: "Found", colors: flat("#5f97f5") } }} barRadius={3} barCategoryGap={10} className="h-64 w-full" animationType="none" chartProps={{ margin: { left: 0, right: 8, top: 8 } }}>
+            <EvilBarChart data={lab.found.map(([p, f]) => ({ p: `${Math.round(p * 100)}%`, f }))} config={{ f: { label: "Found", colors: flat("var(--blue-light)") } }} barRadius={3} barCategoryGap={10} className="h-64 w-full" animationType="none" chartProps={{ margin: { left: 0, right: 8, top: 8 } }}>
               <EvilBarChart.Grid strokeDasharray="0" /><EvilBarChart.XAxis dataKey="p" interval={0} fontSize={15} /><EvilBarChart.YAxis width={52} domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={(v) => pct(v)} fontSize={15} />
               {tip((r) => `${r.p} of each move carries over`, (v) => pct(v, 1), { f: "Found" })}<EvilBarChart.Bar dataKey="f" />
             </EvilBarChart>
@@ -108,7 +110,7 @@ export function Leak() {
   return (
     <Section title="Shuffling the days makes a bad model look good" lead="A common mistake is to pick test days at random. The model then gets to see the day before and the day after each one, which nobody has when they forecast.">
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Bars rows={[{ name: "Test days picked at random", value: shuffled, color: ORANGE }, { name: "Guessing the same price as yesterday", value: 1, color: "#a9afbf" }, { name: "Test days kept in time order", value: in_time_order, color: BLUE }]} format={(v) => (v === 1 ? "The baseline" : v < 1 ? `${pct(1 - v)} smaller misses` : `${pct(v - 1)} bigger misses`)} />
+        <Bars rows={[{ name: "Test days picked at random", value: shuffled, color: ORANGE }, { name: "Guessing the same price as yesterday", value: 1, color: "var(--line-strong)" }, { name: "Test days kept in time order", value: in_time_order, color: BLUE }]} format={(v) => (v === 1 ? "The baseline" : v < 1 ? `${pct(1 - v)} smaller misses` : `${pct(v - 1)} bigger misses`)} />
         <Read>The bars show the size of the misses, so shorter is better. The same idea goes from beating the simple guess to losing to it once the days are kept in order. All the forecasts on this page were tested in time order.</Read>
       </div>
     </Section>

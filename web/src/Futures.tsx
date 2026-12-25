@@ -1,3 +1,4 @@
+import { token } from "./ui/token";
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { changes, N, normal, prices, random } from "./data";
@@ -41,13 +42,13 @@ export function Futures() {
       const wide = Math.max(3, w / 150);
       paths.forEach((p, i) => {
         const up = p[AHEAD] >= last;
-        g.strokeStyle = i % 5 === 0 ? (up ? "#ffd5c3" : "#f0632a") : "#f7f1dc";
+        g.strokeStyle = i % 5 === 0 ? (up ? token("--peach") : token("--orange-light")) : token("--cream");
         g.globalAlpha = i % 5 === 0 ? 0.5 : 0.17; g.lineWidth = i % 5 === 0 ? wide * 0.5 : wide;
         line(p, 0, t);
       });
-      g.globalAlpha = 1; g.strokeStyle = "#f7f1dc"; g.lineWidth = Math.max(2.5, w / 420);
+      g.globalAlpha = 1; g.strokeStyle = token("--cream"); g.lineWidth = Math.max(2.5, w / 420);
       line(past, 1 - PAST, PAST);
-      g.fillStyle = "#f7f1dc"; g.beginPath(); g.arc(turn, y(last), g.lineWidth * 2.2, 0, 7); g.fill();
+      g.fillStyle = token("--cream"); g.beginPath(); g.arc(turn, y(last), g.lineWidth * 2.2, 0, 7); g.fill();
       g.font = `500 ${phone ? 14 : 16}px "Instrument Sans", sans-serif`; g.textAlign = "center"; g.fillText("Today", turn, y(last) + 36);
     };
     const size = new ResizeObserver(draw);

@@ -4,5 +4,6 @@
   --face: "Instrument Sans", system-ui, sans-serif;
   --bg: #ffffff; --panel: #ffffff; --wash: #eceef5; --ink: #141b36; --soft: #555c74; --line: #dcdfe9; --line-strong: #a9afbf;
   --accent: #0b63dc; --on-accent: #ffffff; --over: #e2500f;
+  --white: #ffffff; --dark: #141b36; --navy: #14235f; --cream: #f7f1dc; --peach: #ffd5c3; --blue: #0b63dc; --orange: #e2500f; --orange-light: #ee6a2c; --blue-light: #5f97f5;
   --surface-raised: #ffffff; --shadow-floating: 0 12px 32px rgb(20 27 54 / .16);
 }
